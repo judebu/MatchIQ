@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  background: #08090c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #08090c;
+  color: #f7fbf8;
+}
+
+select,
+button {
+  font: inherit;
+}
+
+.matchiq-generating-word::after {
+  content: "...";
+  display: inline;
+  margin-left: 0.02em;
+  animation: matchiq-dots 1.05s ease-in-out infinite;
+}
+
+@keyframes matchiq-dots {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
