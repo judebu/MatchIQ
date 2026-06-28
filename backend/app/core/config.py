@@ -1,5 +1,6 @@
 from functools import lru_cache
 from typing import Optional
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -14,18 +15,24 @@ class Settings(BaseSettings):
 
     @property
     def sqlalchemy_database_url(self) -> str:
+        url = self.database_url
         if self.database_url.startswith("postgres://"):
-            return self.database_url.replace("postgres://", "postgresql+psycopg://", 1)
-        if self.database_url.startswith("postgresql://"):
-            return self.database_url.replace("postgresql://", "postgresql+psycopg://", 1)
-        return self.database_url
+            url = self.database_url.replace("postgres://", "postgresql+psycopg://", 1)
+        elif self.database_url.startswith("postgresql://"):
+            url = self.database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+        if url.startswith("postgresql") and self.database_ssl_mode:
+            parts = urlsplit(url)
+            query = dict(parse_qsl(parts.query, keep_blank_values=True))
+            query.setdefault("sslmode", self.database_ssl_mode)
+            url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+
+        return url
 
     @property
     def sqlalchemy_connect_args(self) -> dict[str, object]:
         if self.sqlalchemy_database_url.startswith("sqlite"):
             return {"check_same_thread": False}
-        if self.sqlalchemy_database_url.startswith("postgresql") and self.database_ssl_mode:
-            return {"sslmode": self.database_ssl_mode}
         return {}
 
 
