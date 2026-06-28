@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from app.api.routes import router
 from app.core.config import get_settings
@@ -28,9 +29,17 @@ app.include_router(router)
 
 @app.on_event("startup")
 def startup() -> None:
-    Base.metadata.create_all(bind=engine)
+    if settings.create_tables_on_startup:
+        Base.metadata.create_all(bind=engine)
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/health/db")
+def database_health() -> dict[str, str]:
+    with engine.connect() as connection:
+        connection.execute(text("select 1"))
     return {"status": "ok"}

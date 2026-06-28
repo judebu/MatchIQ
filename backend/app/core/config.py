@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     database_ssl_mode: Optional[str] = None
     frontend_origin: str = "http://localhost:3000"
     monte_carlo_runs: int = 25000
+    create_tables_on_startup: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
@@ -25,6 +26,7 @@ class Settings(BaseSettings):
             parts = urlsplit(url)
             query = dict(parse_qsl(parts.query, keep_blank_values=True))
             query.setdefault("sslmode", self.database_ssl_mode)
+            query.setdefault("connect_timeout", "10")
             url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
 
         return url
