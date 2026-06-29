@@ -44,9 +44,10 @@ function valueTone(value: number) {
   return "text-white/45";
 }
 
-function dayCellTone(value: number) {
+function dayCellTone(value: number, hasEntry: boolean) {
   if (value > 0) return "bg-emerald-500/75";
   if (value < 0) return "bg-red-500/80";
+  if (hasEntry) return "bg-white/[0.2]";
   return "bg-white/[0.075]";
 }
 
@@ -143,6 +144,14 @@ export default function ProfitTrackerPage() {
       ([key, value]) => key.startsWith(`${year}-`) && value < 0,
     ).length;
   }, [profitData, year]);
+
+  const loggedDays = useMemo(() => {
+    return Object.keys(profitData).filter((key) => key.startsWith(`${year}-`))
+      .length;
+  }, [profitData, year]);
+
+  const breakEvenDays = loggedDays - profitableDays - losingDays;
+
   const firstVisibleMonthIndex =
     year < currentYear || showPreviousMonths ? 0 : currentMonthIndex;
   const visibleMonths = monthNames
@@ -151,9 +160,11 @@ export default function ProfitTrackerPage() {
   const previousMonthCount = year === currentYear ? currentMonthIndex : 0;
 
   function openEntry(monthIndex: number, day: number) {
-    const value = profitData[entryKey(year, monthIndex, day)] ?? 0;
+    const key = entryKey(year, monthIndex, day);
+    const hasEntry = Object.prototype.hasOwnProperty.call(profitData, key);
+    const value = profitData[key] ?? 0;
     setActiveEntry({ monthIndex, day });
-    setEntryDraft(value ? String(Math.abs(value)) : "");
+    setEntryDraft(hasEntry ? String(Math.abs(value)) : "");
     setEntryMode(value < 0 ? "loss" : "profit");
   }
 
@@ -162,7 +173,7 @@ export default function ProfitTrackerPage() {
     const key = entryKey(year, monthIndex, day);
     const parsed = Number(entryDraft);
     const next = { ...profitData };
-    if (Number.isFinite(parsed) && parsed !== 0) {
+    if (entryDraft.trim() && Number.isFinite(parsed)) {
       next[key] =
         parsed < 0 || entryMode === "loss"
           ? -Math.abs(parsed)
@@ -349,10 +360,11 @@ export default function ProfitTrackerPage() {
                     Logged days
                   </p>
                   <p className="mt-3 text-4xl font-bold text-white">
-                    {profitableDays + losingDays}
+                    {loggedDays}
                   </p>
                   <p className="mt-2 text-sm text-white/45">
                     {profitableDays} profitable / {losingDays} losing
+                    {breakEvenDays > 0 ? ` / ${breakEvenDays} break-even` : ""}
                   </p>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-pitch-900/80 p-5">
@@ -363,8 +375,8 @@ export default function ProfitTrackerPage() {
                     className={`mt-3 text-4xl font-bold ${valueTone(yearlyTotal)}`}
                   >
                     {currency(
-                      profitableDays + losingDays > 0
-                        ? yearlyTotal / (profitableDays + losingDays)
+                      loggedDays > 0
+                        ? yearlyTotal / loggedDays
                         : 0,
                     )}
                   </p>
@@ -414,12 +426,17 @@ export default function ProfitTrackerPage() {
                       <div className="mt-5 grid grid-cols-7 gap-1.5">
                         {Array.from({ length: 35 }, (_, index) => {
                           const day = index + 1;
+                          const key = entryKey(year, monthIndex, day);
+                          const hasEntry =
+                            day <= days &&
+                            Object.prototype.hasOwnProperty.call(
+                              profitData,
+                              key,
+                            );
                           const value =
                             day <= days
-                              ? (profitData[entryKey(year, monthIndex, day)] ??
-                                0)
+                              ? (profitData[key] ?? 0)
                               : 0;
-                          const key = entryKey(year, monthIndex, day);
                           const isActive =
                             activeEntry?.monthIndex === monthIndex &&
                             activeEntry.day === day;
@@ -439,7 +456,7 @@ export default function ProfitTrackerPage() {
                                   }
                                   onFocus={() => openEntry(monthIndex, day)}
                                   onClick={() => openEntry(monthIndex, day)}
-                                  className={`aspect-square w-full rounded-[4px] transition hover:ring-2 hover:ring-signal-green/70 focus:outline-none focus:ring-2 focus:ring-signal-green/70 ${dayCellTone(value)}`}
+                                  className={`aspect-square w-full rounded-[4px] transition hover:ring-2 hover:ring-signal-green/70 focus:outline-none focus:ring-2 focus:ring-signal-green/70 ${dayCellTone(value, hasEntry)}`}
                                   aria-label={`${month} ${day}, ${year}: ${currency(value)}`}
                                 />
                               ) : (

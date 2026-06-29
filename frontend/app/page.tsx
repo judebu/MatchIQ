@@ -427,21 +427,22 @@ function PredictionLoading({
     sampleHomeGoals === sampleAwayGoals ? "text-signal-amber" : sampleHomeGoals > sampleAwayGoals ? "text-emerald-400" : "text-red-400";
 
   return (
-    <section className="rounded-lg border border-signal-green/30 bg-white/[0.055] p-6">
+    <section className="overflow-hidden rounded-lg border border-signal-green/30 bg-white/[0.055] p-4 sm:p-6">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
           <div
-            className="relative grid h-16 w-16 place-items-center rounded-full transition-[background] duration-75"
+            className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full p-1 transition-[background] duration-75"
             style={{
               background: `conic-gradient(#4f8cff ${progressDegrees}deg, rgba(255,255,255,0.12) ${progressDegrees}deg)`,
             }}
           >
-            <div className="absolute inset-1 rounded-full bg-pitch-950" />
-            <div className="relative grid h-11 w-11 place-items-center rounded-full border border-signal-green/30 bg-signal-green/10">
-              <Sparkles className="h-5 w-5 text-signal-green" />
+            <div className="grid h-full w-full place-items-center rounded-full bg-pitch-950">
+              <div className="grid h-10 w-10 place-items-center rounded-full border border-signal-green/30 bg-pitch-900">
+                <Sparkles className="h-5 w-5 text-signal-green" />
+              </div>
             </div>
           </div>
-          <div className="px-4 py-2">
+          <div className="min-w-0 py-2 sm:px-4">
             <h2 className="relative inline-block text-2xl font-semibold leading-tight text-white">
               <span>Simulating All Possible </span>
               <span className="matchiq-generating-word text-signal-green">Outcomes</span>
