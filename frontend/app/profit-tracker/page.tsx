@@ -475,7 +475,7 @@ export default function ProfitTrackerPage() {
                                     if (isActive) setActiveEntry(null);
                                     else openEntry(monthIndex, day);
                                   }}
-                                  className={`grid aspect-square w-full place-items-center rounded-[4px] text-xs font-semibold text-white/85 transition hover:ring-2 hover:ring-signal-green/70 focus:outline-none focus:ring-2 focus:ring-signal-green/70 ${dayCellTone(value, hasEntry)}`}
+                                  className={`grid aspect-square w-full place-items-center rounded-[4px] text-xs font-semibold text-white/45 transition hover:ring-2 hover:ring-signal-green/70 focus:outline-none focus:ring-2 focus:ring-signal-green/70 ${dayCellTone(value, hasEntry)}`}
                                   aria-label={`${month} ${day}, ${year}: ${currency(value)}`}
                                   aria-expanded={isActive}
                                 >
