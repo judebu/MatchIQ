@@ -2,7 +2,7 @@
 
 import { Check, ChevronLeft, ChevronRight, TrendingUp, X } from "lucide-react";
 import { signIn, useSession } from "next-auth/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SiteHeader } from "@/components/site-header";
 import { getProfitEntries, syncProfitEntries } from "@/lib/api";
@@ -79,6 +79,7 @@ export default function ProfitTrackerPage() {
     day: number;
   } | null>(null);
   const [entryDraft, setEntryDraft] = useState("");
+  const activeEntryRef = useRef<HTMLDivElement>(null);
   const [entryMode, setEntryMode] = useState<"profit" | "loss">("profit");
   const [showPreviousMonths, setShowPreviousMonths] = useState(false);
   const [loadingEntries, setLoadingEntries] = useState(false);
@@ -86,6 +87,27 @@ export default function ProfitTrackerPage() {
   const [trackerError, setTrackerError] = useState<string | null>(null);
   const userEmail = session?.user?.email ?? null;
   const userName = session?.user?.name ?? null;
+
+  useEffect(() => {
+    if (!activeEntry) return;
+
+    function dismissOutside(event: PointerEvent) {
+      if (!activeEntryRef.current?.contains(event.target as Node)) {
+        setActiveEntry(null);
+      }
+    }
+
+    function dismissOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setActiveEntry(null);
+    }
+
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("keydown", dismissOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("keydown", dismissOnEscape);
+    };
+  }, [activeEntry]);
 
   useEffect(() => {
     if (!userEmail) {
@@ -443,22 +465,22 @@ export default function ProfitTrackerPage() {
                           return (
                             <div
                               key={index}
+                              ref={isActive ? activeEntryRef : undefined}
                               className="relative"
-                              onMouseLeave={() => {
-                                if (isActive) setActiveEntry(null);
-                              }}
                             >
                               {day <= days ? (
                                 <button
                                   type="button"
-                                  onMouseEnter={() =>
-                                    openEntry(monthIndex, day)
-                                  }
-                                  onFocus={() => openEntry(monthIndex, day)}
-                                  onClick={() => openEntry(monthIndex, day)}
-                                  className={`aspect-square w-full rounded-[4px] transition hover:ring-2 hover:ring-signal-green/70 focus:outline-none focus:ring-2 focus:ring-signal-green/70 ${dayCellTone(value, hasEntry)}`}
+                                  onClick={() => {
+                                    if (isActive) setActiveEntry(null);
+                                    else openEntry(monthIndex, day);
+                                  }}
+                                  className={`grid aspect-square w-full place-items-center rounded-[4px] text-xs font-semibold text-white/85 transition hover:ring-2 hover:ring-signal-green/70 focus:outline-none focus:ring-2 focus:ring-signal-green/70 ${dayCellTone(value, hasEntry)}`}
                                   aria-label={`${month} ${day}, ${year}: ${currency(value)}`}
-                                />
+                                  aria-expanded={isActive}
+                                >
+                                  {day}
+                                </button>
                               ) : (
                                 <div className="aspect-square rounded-[4px] bg-transparent" />
                               )}
@@ -470,7 +492,12 @@ export default function ProfitTrackerPage() {
                                   <div className="flex items-start justify-between gap-3">
                                     <div>
                                       <p className="text-sm font-semibold text-white">
-                                        {month} {day}, {year}
+                                        {new Date(year, monthIndex, day).toLocaleDateString("en-US", {
+                                          weekday: "long",
+                                          month: "short",
+                                          day: "numeric",
+                                          year: "numeric",
+                                        })}
                                       </p>
                                       <p
                                         className={`mt-1 text-xs font-semibold ${valueTone(value)}`}
