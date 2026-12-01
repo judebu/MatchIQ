@@ -1,6 +1,9 @@
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.routes import router
 from app.core.config import get_settings
@@ -8,6 +11,7 @@ from app.db.session import Base, engine
 
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="MatchIQ API",
@@ -40,6 +44,10 @@ def health() -> dict[str, str]:
 
 @app.get("/health/db")
 def database_health() -> dict[str, str]:
-    with engine.connect() as connection:
-        connection.execute(text("select 1"))
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("select 1"))
+    except SQLAlchemyError as exc:
+        logger.warning("Database readiness check failed (%s)", type(exc).__name__)
+        raise HTTPException(status_code=503, detail="The database is unavailable.") from exc
     return {"status": "ok"}
