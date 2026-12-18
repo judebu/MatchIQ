@@ -145,20 +145,6 @@ function rankTone(index: number) {
       style: { backgroundColor: "rgba(255, 209, 102, 0.24)", borderColor: "rgba(255, 209, 102, 0.78)" },
     };
   }
-  if (index === 1) {
-    return {
-      badge: "border-[#c8d0d8]/75 bg-[#c8d0d8]/24 text-[#f1f5f9] shadow-[0_0_14px_rgba(200,208,216,0.18)]",
-      row: "",
-      style: { backgroundColor: "rgba(200, 208, 216, 0.14)", borderColor: "rgba(200, 208, 216, 0.45)" },
-    };
-  }
-  if (index === 2) {
-    return {
-      badge: "border-[#d98b3a] bg-[#d98b3a]/52 text-[#ffd0a0] shadow-[0_0_18px_rgba(217,139,58,0.28)]",
-      row: "",
-      style: { backgroundColor: "rgba(217, 139, 58, 0.22)", borderColor: "rgba(217, 139, 58, 0.78)" },
-    };
-  }
   return {
     badge: "border-white/10 bg-white/10 text-white/65",
     row: "border-white/10 bg-white/[0.06]",

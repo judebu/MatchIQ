@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ListOrdered, Loader2, Search, Scale, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeftRight, ListOrdered, Loader2, Search, Scale, Trophy } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -427,7 +427,8 @@ function PredictionLoading({
   ];
   const scoreProbe = scoreSamples[Math.floor(tick / 3) % scoreSamples.length];
   const processed = Math.min(10000, tick * 100);
-  const progressDegrees = (processed / 10000) * 360;
+  const progressPercent = Math.round((processed / 10000) * 100);
+  const progressDegrees = (progressPercent / 100) * 360;
   const [sampleHomeGoals, sampleAwayGoals] = scoreProbe.split("-").map(Number);
   const totalSampleGoals = sampleHomeGoals + sampleAwayGoals;
   const homeStreamShare = totalSampleGoals === 0 ? 50 : (sampleHomeGoals / totalSampleGoals) * 100;
@@ -442,14 +443,19 @@ function PredictionLoading({
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3 sm:gap-4">
           <div
+            role="progressbar"
+            aria-label="Simulation progress"
+            aria-valuenow={progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
             className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full p-1 transition-[background] duration-75"
             style={{
               background: `conic-gradient(#4f8cff ${progressDegrees}deg, rgba(255,255,255,0.12) ${progressDegrees}deg)`,
             }}
           >
             <div className="grid h-full w-full place-items-center rounded-full bg-pitch-950">
-              <div className="grid h-10 w-10 place-items-center rounded-full border border-signal-green/30 bg-pitch-900">
-                <Sparkles className="h-5 w-5 text-signal-green" />
+              <div className="grid h-10 w-10 place-items-center rounded-full border border-signal-green/30 bg-pitch-900 text-xs font-bold tabular-nums text-signal-green">
+                {progressPercent}%
               </div>
             </div>
           </div>
