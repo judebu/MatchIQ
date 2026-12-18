@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 import { getCountryFlagUrl } from "@/lib/league-flags";
-import { getTeamColor } from "@/lib/team-colors";
+import { getTeamColor, isLightColor } from "@/lib/team-colors";
 
 type TeamLogoProps = {
   name: string;
@@ -52,9 +52,13 @@ export function TeamLogo({ name, logoUrl, primaryColor, size = "md" }: TeamLogoP
     .join("")
     .toUpperCase();
 
+  const isLight = isLightColor(teamColor);
+
   return (
     <div
-      className={`${sizeClass[size]} grid shrink-0 place-items-center rounded-full border border-white/10 font-semibold text-white`}
+      className={`${sizeClass[size]} grid shrink-0 place-items-center rounded-full border font-semibold ${
+        isLight ? "border-black/15 text-pitch-950" : "border-white/10 text-white"
+      }`}
       style={{ backgroundColor: teamColor }}
       aria-label={`${name} logo fallback`}
     >

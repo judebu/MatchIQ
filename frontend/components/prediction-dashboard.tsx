@@ -4,7 +4,7 @@ import { BarChart3, HelpCircle, Scale, Swords } from "lucide-react";
 
 import { StatCard } from "@/components/stat-card";
 import { TeamLogo } from "@/components/team-logo";
-import { getTeamColor } from "@/lib/team-colors";
+import { getTeamColor, isLightColor } from "@/lib/team-colors";
 import type { Prediction } from "@/lib/types";
 
 function percent(value: number) {
@@ -480,7 +480,9 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
             {[
               { team: prediction.home_team, ratings: homeRatings, color: homeColor, venue: labels.first },
               { team: prediction.away_team, ratings: awayRatings, color: awayColor, venue: labels.second },
-            ].map((item) => (
+            ].map((item) => {
+              const isLight = isLightColor(item.color);
+              return (
               <div key={item.team.id} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.06] p-2.5 sm:p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
@@ -490,9 +492,20 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                       <p className="text-xs text-white/45">{item.venue}</p>
                     </div>
                   </div>
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-white/10 text-white" style={{ backgroundColor: item.color }}>
+                  <div
+                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-md border ${
+                      isLight ? "border-black/15 text-pitch-950" : "border-white/10 text-white"
+                    }`}
+                    style={{ backgroundColor: item.color }}
+                  >
                     <div className="text-center leading-none">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-white/70">OVR</p>
+                      <p
+                        className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${
+                          isLight ? "text-pitch-950/70" : "text-white/70"
+                        }`}
+                      >
+                        OVR
+                      </p>
                       <p className="mt-0.5 text-lg font-bold">{item.ratings[0].value}</p>
                     </div>
                   </div>
@@ -512,7 +525,8 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                   ))}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="mt-4 border-t border-white/10 pt-3">
