@@ -2,6 +2,7 @@
 
 import { Lock, Menu, UserPlus, X } from "lucide-react";
 import { signIn, signOut, useSession } from "next-auth/react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -37,8 +38,15 @@ export function SiteHeader() {
   return (
     <header className="py-6">
       <div className="flex items-center justify-between gap-4">
-        <Link href="/" className="text-lg font-semibold text-white" onClick={closeMenu}>
-          MatchIQ
+        <Link href="/" className="shrink-0" onClick={closeMenu}>
+          <Image
+            src="/matchiqlogo.png"
+            alt="MatchIQ"
+            width={2172}
+            height={724}
+            className="h-auto w-36 md:w-28 lg:w-40"
+            priority
+          />
         </Link>
 
         <nav className="hidden items-center gap-2 md:flex">
@@ -64,7 +72,7 @@ export function SiteHeader() {
               <div className="grid h-7 w-7 place-items-center rounded-full bg-signal-green text-xs font-bold text-pitch-950">
                 {userInitial}
               </div>
-              <span className="max-w-36 truncate text-sm font-semibold text-white/80">{userLabel}</span>
+              <span className="max-w-24 truncate text-sm font-semibold text-white/80 lg:max-w-36">{userLabel}</span>
             </div>
             <button
               type="button"
