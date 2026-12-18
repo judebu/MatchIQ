@@ -223,13 +223,13 @@ export default function Home() {
                 </select>
               </label>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:gap-3">
                 <label className="grid min-w-0 gap-2">
-                  <span className="text-sm text-white/65">{matchupLabels.first}</span>
+                  <span className="truncate text-xs text-white/65 sm:text-sm">{matchupLabels.first}</span>
                   <select
                     value={homeTeamId}
                     onChange={(event) => setHomeTeamId(parseTeamId(event.target.value))}
-                    className="h-12 w-full min-w-0 rounded-md border border-white/10 bg-pitch-800 px-3 text-white outline-none ring-signal-green/40 transition focus:ring-2"
+                    className="h-12 w-full min-w-0 rounded-md border border-white/10 bg-pitch-800 px-2.5 text-sm text-white outline-none ring-signal-green/40 transition focus:ring-2 sm:px-3 sm:text-base"
                   >
                     <option value="">{matchupLabels.selectFirst}</option>
                     {!teams.length && leagueCode ? <option value="" disabled>Loading teams...</option> : null}
@@ -247,17 +247,17 @@ export default function Home() {
                   disabled={!homeTeamId && !awayTeamId}
                   aria-label="Swap home and away teams"
                   title="Swap teams"
-                  className="flex h-12 w-full items-center justify-center rounded-md border border-white/10 bg-white/[0.055] text-white/75 transition hover:border-signal-green/45 hover:bg-signal-green/10 hover:text-white disabled:cursor-not-allowed disabled:border-white/8 disabled:bg-white/[0.025] disabled:text-white/25 sm:w-12"
+                  className="flex h-12 w-10 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.055] text-white/75 transition hover:border-signal-green/45 hover:bg-signal-green/10 hover:text-white disabled:cursor-not-allowed disabled:border-white/8 disabled:bg-white/[0.025] disabled:text-white/25 sm:w-12"
                 >
                   <ArrowLeftRight className="h-4 w-4" />
                 </button>
 
                 <label className="grid min-w-0 gap-2">
-                  <span className="text-sm text-white/65">{matchupLabels.second}</span>
+                  <span className="truncate text-xs text-white/65 sm:text-sm">{matchupLabels.second}</span>
                   <select
                     value={awayTeamId}
                     onChange={(event) => setAwayTeamId(parseTeamId(event.target.value))}
-                    className="h-12 w-full min-w-0 rounded-md border border-white/10 bg-pitch-800 px-3 text-white outline-none ring-signal-green/40 transition focus:ring-2"
+                    className="h-12 w-full min-w-0 rounded-md border border-white/10 bg-pitch-800 px-2.5 text-sm text-white outline-none ring-signal-green/40 transition focus:ring-2 sm:px-3 sm:text-base"
                   >
                     <option value="">{matchupLabels.selectSecond}</option>
                     {!teams.length && leagueCode ? <option value="" disabled>Loading teams...</option> : null}
