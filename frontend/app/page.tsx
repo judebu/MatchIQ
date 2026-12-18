@@ -154,20 +154,20 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-pitch-950">
-      <div className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
         <SiteHeader />
 
-        <section className="grid gap-8 py-12 lg:grid-cols-[0.92fr_1.08fr] lg:py-16">
-          <div className="flex flex-col justify-center">
-            <h1 className="max-w-3xl text-5xl font-semibold tracking-normal text-white sm:text-6xl">
+        <section className="grid grid-cols-1 items-start gap-6 py-8 sm:py-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+          <div className="flex min-w-0 flex-col lg:pt-5">
+            <h1 className="max-w-3xl text-4xl font-semibold tracking-normal text-white sm:text-5xl">
               Predict the next big game using <span className="text-signal-green">math.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-white/68">
               Choose a league, pick two teams, and generate a math based game projection. Stop guessing when making predictions, and start using real data to make better sports betting decisions.
             </p>
-            <div className="mt-8 grid grid-cols-3 gap-3 text-sm">
+            <div className="mt-6 grid grid-cols-3 gap-2 text-xs sm:text-sm">
               {heroStats.map((item) => (
-                <div key={item.label} className="rounded-lg border border-white/10 bg-white/[0.055] p-4 text-white/72">
+                <div key={item.label} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.055] break-words p-2 text-white/72 sm:p-3">
                   <item.icon className="mb-3 h-5 w-5 text-signal-green" />
                   {item.label}
                 </div>
@@ -175,7 +175,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-white/10 bg-pitch-900/88 p-5">
+          <div className="min-w-0 rounded-lg border border-white/10 bg-pitch-900/88 p-3 sm:p-5">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-semibold text-white">Build a prediction</h2>
@@ -185,7 +185,7 @@ export default function Home() {
             </div>
 
             <div className="mt-6 grid gap-4">
-              <label className="grid gap-2">
+              <label className="grid min-w-0 gap-2">
                 <span className="text-sm text-white/65">League</span>
                 <div className="relative">
                   <LeagueFlag league={selectedLeague} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
@@ -204,7 +204,7 @@ export default function Home() {
                 </div>
               </label>
 
-              <label className="grid gap-2">
+              <label className="grid min-w-0 gap-2">
                 <span className="text-sm text-white/65">Season</span>
                 <select
                   value={season}
@@ -212,7 +212,7 @@ export default function Home() {
                     setSeason(event.target.value);
                     setPrediction(null);
                   }}
-                  className="h-12 rounded-md border border-white/10 bg-pitch-800 px-3 text-white outline-none ring-signal-green/40 transition focus:ring-2"
+                  className="h-12 w-full min-w-0 rounded-md border border-white/10 bg-pitch-800 px-3 text-white outline-none ring-signal-green/40 transition focus:ring-2"
                 >
                   {seasons.map((item) => (
                     <option key={item} value={item}>
@@ -223,13 +223,13 @@ export default function Home() {
                 </select>
               </label>
 
-              <div className="grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-                <label className="grid gap-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end">
+                <label className="grid min-w-0 gap-2">
                   <span className="text-sm text-white/65">{matchupLabels.first}</span>
                   <select
                     value={homeTeamId}
                     onChange={(event) => setHomeTeamId(parseTeamId(event.target.value))}
-                    className="h-12 rounded-md border border-white/10 bg-pitch-800 px-3 text-white outline-none ring-signal-green/40 transition focus:ring-2"
+                    className="h-12 w-full min-w-0 rounded-md border border-white/10 bg-pitch-800 px-3 text-white outline-none ring-signal-green/40 transition focus:ring-2"
                   >
                     <option value="">{matchupLabels.selectFirst}</option>
                     {!teams.length && leagueCode ? <option value="" disabled>Loading teams...</option> : null}
@@ -252,12 +252,12 @@ export default function Home() {
                   <ArrowLeftRight className="h-4 w-4" />
                 </button>
 
-                <label className="grid gap-2">
+                <label className="grid min-w-0 gap-2">
                   <span className="text-sm text-white/65">{matchupLabels.second}</span>
                   <select
                     value={awayTeamId}
                     onChange={(event) => setAwayTeamId(parseTeamId(event.target.value))}
-                    className="h-12 rounded-md border border-white/10 bg-pitch-800 px-3 text-white outline-none ring-signal-green/40 transition focus:ring-2"
+                    className="h-12 w-full min-w-0 rounded-md border border-white/10 bg-pitch-800 px-3 text-white outline-none ring-signal-green/40 transition focus:ring-2"
                   >
                     <option value="">{matchupLabels.selectSecond}</option>
                     {!teams.length && leagueCode ? <option value="" disabled>Loading teams...</option> : null}
@@ -270,7 +270,7 @@ export default function Home() {
                 </label>
               </div>
 
-              <div className="grid gap-3 rounded-lg border border-white/10 bg-white/[0.045] p-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+              <div className="grid grid-cols-1 gap-2 rounded-lg border border-white/10 bg-white/[0.045] p-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
                 <TeamPreview team={selectedHome} label={isNeutralMatch ? "Team 1" : "Home"} />
                 <div className="text-center text-sm uppercase tracking-[0.2em] text-white/35">vs</div>
                 <TeamPreview team={selectedAway} label={isNeutralMatch ? "Team 2" : "Away"} alignRight />
@@ -295,7 +295,7 @@ export default function Home() {
           </div>
         </section>
 
-        <div ref={resultsRef} className="scroll-mt-4">
+        <div ref={resultsRef} className="min-w-0 scroll-mt-4">
           {loading ? (
             <PredictionLoading
               tick={simulationTick}
@@ -364,11 +364,11 @@ function LeagueFlag({ league, className = "" }: { league?: League; className?: s
 
 function TeamPreview({ team, label, alignRight = false }: { team?: Team; label: string; alignRight?: boolean }) {
   return (
-    <div className={`flex items-center gap-3 ${alignRight ? "sm:flex-row-reverse sm:text-right" : ""}`}>
+    <div className={`flex min-w-0 items-center gap-2 ${alignRight ? "sm:flex-row-reverse sm:text-right" : ""}`}>
       <TeamLogo name={team?.name ?? label} logoUrl={team?.logo_url} primaryColor={team?.primary_color} />
-      <div>
+      <div className="min-w-0">
         <p className="text-sm text-white/45">{label}</p>
-        <p className="font-semibold text-white">{team?.name ?? "Select a team"}</p>
+        <p className="break-words text-sm font-semibold text-white">{team?.name ?? "Select a team"}</p>
       </div>
     </div>
   );
@@ -376,7 +376,7 @@ function TeamPreview({ team, label, alignRight = false }: { team?: Team; label: 
 
 function EmptyState() {
   return (
-    <section className="rounded-lg border border-white/10 bg-white/[0.035] p-6 text-center">
+    <section className="rounded-lg border border-white/10 bg-white/[0.035] p-4 text-center sm:p-6">
       <div className="mx-auto max-w-2xl">
         <p className="text-sm font-medium text-signal-green">Awaiting selection</p>
         <h2 className="mt-2 text-xl font-semibold text-white">Prediction results will appear here</h2>
@@ -439,7 +439,7 @@ function PredictionLoading({
     sampleHomeGoals === sampleAwayGoals ? "text-signal-amber" : sampleHomeGoals > sampleAwayGoals ? "text-emerald-400" : "text-red-400";
 
   return (
-    <section className="overflow-hidden rounded-lg border border-signal-green/30 bg-white/[0.055] p-4 sm:p-6">
+    <section className="overflow-hidden rounded-lg border border-signal-green/30 bg-white/[0.055] p-3 sm:p-5">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3 sm:gap-4">
           <div
@@ -453,18 +453,16 @@ function PredictionLoading({
               background: `conic-gradient(#4f8cff ${progressDegrees}deg, rgba(255,255,255,0.12) ${progressDegrees}deg)`,
             }}
           >
-            <div className="grid h-full w-full place-items-center rounded-full bg-pitch-950">
-              <div className="grid h-10 w-10 place-items-center rounded-full border border-signal-green/30 bg-pitch-900 text-xs font-bold tabular-nums text-signal-green">
-                {progressPercent}%
-              </div>
+            <div className="grid h-full w-full place-items-center rounded-full bg-pitch-950 text-xs font-bold tabular-nums text-signal-green">
+              {progressPercent}%
             </div>
           </div>
           <div className="min-w-0 py-2 sm:px-4">
-            <h2 className="relative inline-block text-2xl font-semibold leading-tight text-white">
+            <h2 className="relative inline-block text-xl font-semibold leading-tight text-white sm:text-2xl">
               <span>Simulating All Possible </span>
               <span className="matchiq-generating-word text-signal-green">Outcomes</span>
             </h2>
-            <p className="mt-1 text-2xl font-semibold">
+            <p className="mt-1 text-xl font-semibold sm:text-2xl">
               <span className="text-white">{processed.toLocaleString()}</span>
               <span className="text-signal-green"> / 10,000</span>
             </p>
@@ -472,7 +470,7 @@ function PredictionLoading({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
+      <div className="mt-4 grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center">
         <div className="rounded-lg border border-white/10 bg-pitch-900/80 p-4">
           <p className="text-xs uppercase tracking-[0.18em] text-white/40">{labels.firstInput}</p>
           <div className="mt-3 flex items-center gap-3">

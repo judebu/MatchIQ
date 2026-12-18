@@ -27,7 +27,7 @@ export function TeamLogo({ name, logoUrl, primaryColor, size = "md" }: TeamLogoP
         alt={`${name} logo`}
         width={64}
         height={64}
-        className={`${sizeClass[size]} rounded-full border border-white/10 bg-white/10 object-contain p-1`}
+        className={`${sizeClass[size]} shrink-0 rounded-full border border-white/10 bg-white/10 object-contain p-1`}
       />
     );
   }
@@ -39,7 +39,7 @@ export function TeamLogo({ name, logoUrl, primaryColor, size = "md" }: TeamLogoP
         alt={`${name} flag`}
         width={64}
         height={64}
-        className={`${sizeClass[size]} rounded-full border border-white/10 bg-white/10 object-cover`}
+        className={`${sizeClass[size]} shrink-0 rounded-full border border-white/10 bg-white/10 object-cover`}
       />
     );
   }

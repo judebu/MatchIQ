@@ -67,12 +67,12 @@ function indexValueClass(value: number, lowerIsBetter: boolean) {
   return isGood ? "text-emerald-400" : "text-red-400";
 }
 
-function MetricLabel({ label, help }: { label: string; help: string }) {
+function MetricLabel({ label, help, alignRight = false }: { label: string; help: string; alignRight?: boolean }) {
   return (
-    <dt className="group relative inline-flex w-fit items-center gap-1 text-white/50">
+    <dt className="group relative flex items-center gap-1 text-xs text-white/50 sm:text-sm">
       {label}
-      <HelpCircle className="h-3.5 w-3.5 text-white/35" />
-      <span className="pointer-events-none absolute left-0 top-6 z-20 w-64 rounded-md border border-white/10 bg-pitch-800 p-3 text-xs leading-5 text-white/75 opacity-0 shadow-xl transition group-hover:opacity-100">
+      <HelpCircle className="h-3 w-3 shrink-0 text-white/35" />
+      <span className={`pointer-events-none absolute top-full z-20 hidden w-48 rounded-md border border-white/10 bg-pitch-800 p-3 text-xs leading-5 text-white/75 shadow-xl group-hover:block ${alignRight ? "right-0" : "left-0"}`}>
         {help}
       </span>
     </dt>
@@ -91,11 +91,11 @@ function ResultBadges({ results }: { results: string[] }) {
   }
 
   return (
-    <div className="flex flex-nowrap gap-1.5">
+    <div className="flex flex-wrap gap-1">
       {results.map((result, index) => (
         <span
           key={`${result}-${index}`}
-          className={`grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-bold ${resultTone(result)}`}
+          className={`grid h-5 w-5 shrink-0 place-items-center rounded-md text-xs font-bold sm:h-6 sm:w-6 ${resultTone(result)}`}
         >
           {result}
         </span>
@@ -114,7 +114,7 @@ function FormSnapshotCard({
   expectedGoals: number;
 }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.06] p-3">
+    <div className="min-w-0 rounded-lg border border-white/10 bg-white/[0.06] p-2.5 sm:p-3">
       <div className="flex items-center gap-3">
         <TeamLogo name={team.name} logoUrl={team.logo_url} primaryColor={team.primary_color} size="sm" />
         <div className="min-w-0">
@@ -124,11 +124,11 @@ function FormSnapshotCard({
       </div>
 
       <dl className="mt-4 space-y-3 text-sm">
-        <div className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-3 border-b border-white/10 pb-3">
+        <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 border-b border-white/10 pb-3">
           <dt className="text-white/45">Form</dt>
           <dd className="min-w-0"><ResultBadges results={team.recent_results} /></dd>
         </div>
-        <div className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-3">
+        <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2">
           <dt className="text-white/45">xG</dt>
           <dd className="text-lg font-semibold text-white">{expectedGoals.toFixed(2)}</dd>
         </div>
@@ -215,15 +215,15 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
   const historicalRecordEyebrow = isNeutralMatch ? "Historical matches" : "Best season";
 
   return (
-    <section className="mt-8 space-y-6 pb-20">
-      <div className="grid gap-4 md:grid-cols-4">
+    <section className="mt-6 min-w-0 space-y-4 pb-16 sm:space-y-5">
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
         {outcomeCards.map((card) => {
           const isMostLikely = card.key === mostLikelyOutcome.key;
           const highlightColor = card.key === "draw" ? "#f4c95d" : "#78f0a1";
           return (
             <div
               key={card.key}
-              className={`rounded-lg border p-5 transition ${isMostLikely ? "" : "border-white/10 bg-white/[0.055]"}`}
+              className={`min-w-0 rounded-lg border p-3 transition sm:p-4 ${isMostLikely ? "" : "border-white/10 bg-white/[0.055]"}`}
               style={
                 isMostLikely
                   ? {
@@ -234,16 +234,16 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                   : undefined
               }
             >
-              <div className="flex items-center justify-between gap-3">
-                <p className={`text-sm font-bold tracking-[0.18em] ${card.outcomeClassName}`}>{card.outcome}</p>
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <p className={`text-xs font-bold tracking-[0.12em] sm:text-sm ${card.outcomeClassName}`}>{card.outcome}</p>
                 {isMostLikely ? (
-                  <span className="rounded-md bg-[#78f0a1] px-2 py-1 text-xs font-bold text-pitch-950">
+                  <span className="rounded-md bg-[#78f0a1] px-1.5 py-0.5 text-[10px] font-bold text-pitch-950 sm:text-xs">
                     Most likely
                   </span>
                 ) : null}
               </div>
-              <p className="mt-4 text-3xl font-semibold tracking-normal text-white">{percent(card.probability)}</p>
-              <p className="mt-2 text-sm leading-5 text-white/60">{card.sentence}</p>
+              <p className="mt-3 text-2xl font-semibold tracking-normal text-white sm:text-3xl">{percent(card.probability)}</p>
+              <p className="mt-1 break-words text-xs leading-5 text-white/60 sm:text-sm">{card.sentence}</p>
             </div>
           );
         })}
@@ -255,44 +255,38 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
         />
       </div>
 
-      <div className="rounded-lg border border-white/10 bg-pitch-900/70 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
+      <div className="min-w-0 rounded-lg border border-white/10 bg-pitch-900/70 p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
             <p className="text-sm font-medium text-signal-green">Scoreline probability matrix</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white">
+            <h2 className="mt-2 break-words text-xl font-semibold text-white sm:text-2xl">
               {prediction.home_team.name} vs {prediction.away_team.name}
             </h2>
           </div>
-          <div className="grid gap-2 text-sm sm:grid-cols-2">
-            <div className="rounded-md border border-white/10 bg-white/[0.045] px-4 py-3">
+          <div className="grid w-full min-w-0 grid-cols-2 gap-2 text-xs sm:w-auto sm:text-sm">
+            <div className="min-w-0 rounded-md border border-white/10 bg-white/[0.045] p-2.5 sm:p-3">
               <p className="text-white/50">{prediction.home_team.name} xG</p>
-              <p className="mt-1 text-2xl font-semibold text-white">{prediction.expected_home_goals.toFixed(2)}</p>
+              <p className="mt-1 text-xl font-semibold text-white sm:text-2xl">{prediction.expected_home_goals.toFixed(2)}</p>
             </div>
-            <div className="rounded-md border border-white/10 bg-white/[0.045] px-4 py-3">
+            <div className="min-w-0 rounded-md border border-white/10 bg-white/[0.045] p-2.5 sm:p-3">
               <p className="text-white/50">{prediction.away_team.name} xG</p>
-              <p className="mt-1 text-2xl font-semibold text-white">{prediction.expected_away_goals.toFixed(2)}</p>
+              <p className="mt-1 text-xl font-semibold text-white sm:text-2xl">{prediction.expected_away_goals.toFixed(2)}</p>
             </div>
           </div>
         </div>
 
-        <div className="mt-6 rounded-lg border border-white/10 bg-black/20 p-4">
-          <div className="overflow-x-auto">
-            <div className="grid min-w-[760px] grid-cols-[48px_1fr] gap-3">
-              <div className="grid grid-rows-[49px_1fr]">
-                <div className="rounded-t-md bg-white/[0.035]" />
-                <div className="flex items-center justify-center rounded-b-md bg-white/[0.035] px-2 text-center text-xs font-semibold uppercase tracking-[0.12em] text-white/60 [writing-mode:vertical-rl] rotate-180">
-                  {labels.firstGoals} by {prediction.home_team.name}
-                </div>
+        <div className="mt-4 min-w-0 rounded-lg border border-white/10 bg-black/20 p-2 sm:p-3">
+          <div className="max-w-full overflow-x-auto">
+            <div className="grid min-w-[288px] grid-cols-[1rem_minmax(0,1fr)] gap-1 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-2">
+              <div className="rounded-md bg-white/[0.035]" aria-hidden="true" />
+              <div className="rounded-t-md border border-white/5 bg-white/[0.035] px-1 py-1.5 text-center text-[10px] font-semibold uppercase tracking-wide text-white/60 sm:text-xs">
+                {labels.secondGoals} by {prediction.away_team.name}
               </div>
-
-              <div>
-                <div className="mb-3 grid grid-cols-1 text-xs text-white/60">
-                  <div className="rounded-t-md border border-white/5 border-b-0 bg-white/[0.035] py-2 text-center font-semibold uppercase tracking-[0.12em]">
-                    {labels.secondGoals} by {prediction.away_team.name}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-[56px_repeat(6,minmax(78px,1fr))] gap-x-1 gap-y-1 text-center text-xs text-white/60">
+              <div className="flex items-center justify-center rounded-md bg-white/[0.035] text-center text-[10px] font-semibold uppercase tracking-wide text-white/60 [writing-mode:vertical-rl] rotate-180 sm:text-xs">
+                {labels.firstGoals} by {prediction.home_team.name}
+              </div>
+              <div className="min-w-0">
+                <div className="grid grid-cols-[1rem_repeat(6,minmax(0,1fr))] gap-1 text-center text-[10px] text-white/60 sm:grid-cols-[2rem_repeat(6,minmax(0,1fr))] sm:text-xs">
                   <div className="rounded-md bg-white/[0.04] py-2 font-semibold">{labels.firstShort}</div>
                   {awayGoalColumns.map((goals) => (
                     <div key={goals} className="rounded-b-md bg-white/[0.04] py-2 font-semibold">
@@ -302,8 +296,8 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                 </div>
 
                 {homeGoalRows.map((homeGoals) => (
-                  <div key={homeGoals} className="mt-1 grid grid-cols-[56px_repeat(6,minmax(78px,1fr))] gap-1">
-                    <div className="grid place-items-center rounded-md bg-white/[0.035] text-sm font-semibold text-white/55">
+                  <div key={homeGoals} className="mt-1 grid grid-cols-[1rem_repeat(6,minmax(0,1fr))] gap-1 sm:grid-cols-[2rem_repeat(6,minmax(0,1fr))]">
+                    <div className="grid place-items-center rounded-md bg-white/[0.035] text-xs font-semibold text-white/55 sm:text-sm">
                       {homeGoals}
                     </div>
                     {awayGoalColumns.map((awayGoals) => {
@@ -315,7 +309,7 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                       return (
                         <div
                           key={`${homeGoals}-${awayGoals}`}
-                          className={`grid h-16 place-items-center rounded-md border text-sm font-semibold ${
+                          className={`grid h-9 place-items-center rounded-md border text-[10px] font-semibold tabular-nums sm:h-12 sm:text-sm ${
                             isMostLikelyScore ? "border-signal-green ring-2 ring-signal-green/60" : "border-white/5"
                           } ${cellTone(probability, maxGridProbability)}`}
                         >
@@ -332,38 +326,38 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
         </div>
       </div>
 
-      <div className="rounded-lg border border-white/10 bg-white/[0.055] p-5">
+      <div className="min-w-0 rounded-lg border border-white/10 bg-white/[0.055] p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Scale className="h-6 w-6 text-signal-green" />
-            <h2 className="text-2xl font-semibold text-white">Team Comparisons</h2>
+            <h2 className="text-xl font-semibold text-white sm:text-2xl">Team Comparisons</h2>
           </div>
         </div>
 
-        <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
           {[prediction.home_team, prediction.away_team].map((team) => (
-            <div key={team.id} className="rounded-lg border border-white/10 bg-pitch-900/70 p-5">
-            <div className="flex items-center gap-4">
-              <TeamLogo name={team.name} logoUrl={team.logo_url} primaryColor={team.primary_color} size="lg" />
-              <div>
-                <h3 className="text-2xl font-semibold text-white">{team.name}</h3>
+            <div key={team.id} className="min-w-0 rounded-lg border border-white/10 bg-pitch-900/70 p-3 sm:p-4">
+            <div className="flex items-center gap-3">
+              <TeamLogo name={team.name} logoUrl={team.logo_url} primaryColor={team.primary_color} />
+              <div className="min-w-0">
+                <h3 className="break-words text-xl font-semibold text-white">{team.name}</h3>
                 <p className="text-sm text-white/55">Elo {team.elo}</p>
               </div>
             </div>
 
-            <dl className="mt-6 grid gap-3 text-sm">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-md bg-white/[0.06] p-4">
+            <dl className="mt-4 grid gap-2 text-sm">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="min-w-0 rounded-md bg-white/[0.06] p-2.5">
                   <MetricLabel label="Elo rating" help="A rolling team rating updated after each match. A win against stronger opponents increases Elo more, and a loss against weaker opponents decreases Elo more." />
-                  <dd className="mt-2 text-2xl font-semibold text-white">{team.elo}</dd>
+                  <dd className="mt-1 text-xl font-semibold text-white">{team.elo}</dd>
                 </div>
-                <div className="rounded-md bg-white/[0.06] p-4">
-                  <MetricLabel label="Recent form" help="The percentage of available points won over recent matches. For example, 50% means the team earned about half of the possible points." />
-                  <dd className="mt-2 text-2xl font-semibold text-white">{percent(team.recent_form_points)}</dd>
+                <div className="min-w-0 rounded-md bg-white/[0.06] p-2.5">
+                  <MetricLabel label="Recent form" help="The percentage of available points won over recent matches. For example, 50% means the team earned about half of the possible points." alignRight />
+                  <dd className="mt-1 text-xl font-semibold text-white">{percent(team.recent_form_points)}</dd>
                 </div>
-                <div className="rounded-md bg-white/[0.06] p-4">
-                  <MetricLabel label="Goals" help="Average goals scored per match / average goals conceded per match." />
-                  <dd className="mt-2 text-2xl font-semibold text-white">
+                <div className="col-span-2 min-w-0 rounded-md bg-white/[0.06] p-2.5 sm:col-span-1">
+                  <MetricLabel label="Goals" help="Average goals scored per match / average goals conceded per match." alignRight />
+                  <dd className="mt-1 text-lg font-semibold text-white">
                     <span className={goalValueClass(team.goals_for_per_match, true)}>{team.goals_for_per_match}</span>
                     <span className="text-white/35"> / </span>
                     <span className={goalValueClass(team.goals_against_per_match, false)}>{team.goals_against_per_match}</span>
@@ -371,16 +365,16 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-md bg-white/[0.06] p-4">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="min-w-0 rounded-md bg-white/[0.06] p-2.5">
                   <MetricLabel label="Attack index" help="Scoring strength compared with the league average. Around 1.00 is league average; above 1.00 means stronger attacking output." />
-                  <dd className={`mt-2 text-xl font-semibold ${indexValueClass(team.attack_strength, false)}`}>
+                  <dd className={`mt-1 text-xl font-semibold ${indexValueClass(team.attack_strength, false)}`}>
                     {team.attack_strength.toFixed(2)}
                   </dd>
                 </div>
-                <div className="rounded-md bg-white/[0.06] p-4">
-                  <MetricLabel label="Defense index" help="Conceding profile compared with the league average. Lower is better because it means the team concedes fewer goals than average." />
-                  <dd className={`mt-2 text-xl font-semibold ${indexValueClass(team.defense_strength, true)}`}>
+                <div className="min-w-0 rounded-md bg-white/[0.06] p-2.5">
+                  <MetricLabel label="Defense index" help="Conceding profile compared with the league average. Lower is better because it means the team concedes fewer goals than average." alignRight />
+                  <dd className={`mt-1 text-xl font-semibold ${indexValueClass(team.defense_strength, true)}`}>
                     {team.defense_strength.toFixed(2)}
                   </dd>
                 </div>
@@ -391,13 +385,13 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-lg border border-white/10 bg-white/[0.055] p-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="min-w-0 rounded-lg border border-white/10 bg-white/[0.055] p-3 sm:p-4">
           <div className="flex items-center gap-3">
             <BarChart3 className="h-5 w-5 text-signal-green" />
             <h2 className="text-xl font-semibold text-white">Top Scorelines</h2>
           </div>
-          <div className="mt-4 space-y-2.5">
+          <div className="mt-3 space-y-2">
             {prediction.top_scorelines.map((score, index) => {
               const totalGoals = Math.max(score.home_goals + score.away_goals, 1);
               const homeShare = score.home_goals === 0 && score.away_goals === 0 ? 50 : (score.home_goals / totalGoals) * 100;
@@ -405,7 +399,7 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
               const tone = rankTone(index);
 
               return (
-                <div key={score.scoreline} className={`rounded-lg border p-2.5 ${tone.row}`} style={tone.style}>
+                <div key={score.scoreline} className={`min-w-0 rounded-lg border p-2 sm:p-2.5 ${tone.row}`} style={tone.style}>
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md border text-sm font-bold ${tone.badge}`}>
@@ -421,8 +415,8 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                     </span>
                   </div>
 
-                  <div className="mt-3 grid grid-cols-[minmax(82px,1fr)_auto_minmax(82px,1fr)] items-center gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
+                  <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-2">
+                    <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
                       <TeamLogo
                         name={prediction.home_team.name}
                         logoUrl={prediction.home_team.logo_url}
@@ -430,16 +424,16 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-white">{prediction.home_team.name}</p>
+                        <p className="break-words text-xs font-semibold text-white sm:text-sm">{prediction.home_team.name}</p>
                         <p className="text-xs text-white/40">{labels.first}</p>
                       </div>
                     </div>
 
-                    <div className="rounded-md border border-white/10 bg-black/20 px-2.5 py-1 text-base font-bold text-white">
+                    <div className="whitespace-nowrap rounded-md border border-white/10 bg-black/20 px-1.5 py-1 text-sm font-bold text-white sm:px-2.5 sm:text-base">
                       {score.home_goals} - {score.away_goals}
                     </div>
 
-                    <div className="flex min-w-0 flex-row-reverse items-center gap-2 text-right">
+                    <div className="flex min-w-0 flex-col items-end gap-1 text-right sm:flex-row-reverse sm:items-center sm:gap-2">
                       <TeamLogo
                         name={prediction.away_team.name}
                         logoUrl={prediction.away_team.logo_url}
@@ -447,13 +441,13 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-white">{prediction.away_team.name}</p>
+                        <p className="break-words text-xs font-semibold text-white sm:text-sm">{prediction.away_team.name}</p>
                         <p className="text-xs text-white/40">{labels.second}</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-3 grid grid-cols-[28px_1fr_28px] items-center gap-2">
+                  <div className="mt-2 grid grid-cols-[1rem_minmax(0,1fr)_1rem] items-center gap-2">
                     <div className="text-right text-sm font-bold text-white">{score.home_goals}</div>
                     <div className="relative h-3.5 overflow-hidden rounded-full bg-white/10">
                       <div
@@ -474,7 +468,7 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
           </div>
         </div>
 
-        <div className="rounded-lg border border-white/10 bg-white/[0.055] p-4">
+        <div className="min-w-0 rounded-lg border border-white/10 bg-white/[0.055] p-3 sm:p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <Swords className="h-5 w-5 text-signal-green" />
@@ -482,17 +476,17 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
             </div>
           </div>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {[
               { team: prediction.home_team, ratings: homeRatings, color: homeColor, venue: labels.first },
               { team: prediction.away_team, ratings: awayRatings, color: awayColor, venue: labels.second },
             ].map((item) => (
-              <div key={item.team.id} className="rounded-lg border border-white/10 bg-white/[0.06] p-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
+              <div key={item.team.id} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.06] p-2.5 sm:p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <TeamLogo name={item.team.name} logoUrl={item.team.logo_url} primaryColor={item.team.primary_color} size="sm" />
                     <div className="min-w-0">
-                      <h3 className="truncate font-semibold text-white">{item.team.name}</h3>
+                      <h3 className="break-words text-sm font-semibold text-white">{item.team.name}</h3>
                       <p className="text-xs text-white/45">{item.venue}</p>
                     </div>
                   </div>
@@ -521,8 +515,8 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
             ))}
           </div>
 
-          <div className="mt-5 border-t border-white/10 pt-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 border-t border-white/10 pt-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <FormSnapshotCard
                 team={prediction.home_team}
                 accent={homeColor}
@@ -542,11 +536,11 @@ export function PredictionDashboard({ prediction }: { prediction: Prediction }) 
                 <p className="text-sm font-medium text-white/45">{historicalRecordEyebrow}</p>
                 <h3 className="mt-1 text-lg font-semibold text-white">{historicalRecordTitle}</h3>
               </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {bestSeasons.map((season) => {
                   const team = season.team_id === prediction.home_team.id ? prediction.home_team : prediction.away_team;
                   return (
-                    <div key={season.team_id} className="rounded-lg border border-white/10 bg-white/[0.06] p-3">
+                    <div key={season.team_id} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.06] p-2.5 sm:p-3">
                       <div className="flex items-center gap-3">
                         <TeamLogo name={team.name} logoUrl={team.logo_url} primaryColor={team.primary_color} size="sm" />
                         <div className="min-w-0">

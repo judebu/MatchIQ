@@ -153,12 +153,12 @@ function StepVisual({ step }: { step: number }) {
 export default function HowItWorksPage() {
   return (
     <main className="min-h-screen bg-pitch-950">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <SiteHeader />
         <section className="py-12">
           <div className="max-w-3xl">
             <p className="text-sm font-medium text-signal-green">How it works</p>
-            <h1 className="mt-4 text-5xl font-semibold tracking-normal text-white">
+            <h1 className="mt-4 text-4xl font-semibold tracking-normal text-white sm:text-5xl">
               The <span className="text-signal-green">math</span> behind the prediction
             </h1>
             <p className="mt-5 text-lg leading-8 text-white/64">
@@ -168,7 +168,7 @@ export default function HowItWorksPage() {
 
           <div className="mt-12 w-full border-y border-white/10">
             {modelDetails.map((detail, index) => (
-              <div key={detail.title} className="grid gap-6 border-b border-white/10 py-7 last:border-b-0 lg:grid-cols-[7rem_1fr_18rem] lg:items-center">
+              <div key={detail.title} className="grid grid-cols-1 gap-4 border-b border-white/10 py-7 last:border-b-0 lg:grid-cols-[6rem_minmax(0,1fr)_16rem] lg:items-center">
                 <div className="text-sm font-medium text-signal-green">
                   Step {index + 1}
                 </div>
@@ -176,7 +176,7 @@ export default function HowItWorksPage() {
                   <h2 className="text-2xl font-semibold text-white">{detail.title}</h2>
                   <p className="mt-3 text-base leading-7 text-white/62">{detail.description}</p>
                 </div>
-                <div className="grid min-h-28 rounded-lg border border-white/10 bg-white/[0.035] p-4">
+                <div className="grid min-h-28 min-w-0 rounded-lg border border-white/10 bg-white/[0.035] p-3">
                   <StepVisual step={index + 1} />
                 </div>
               </div>

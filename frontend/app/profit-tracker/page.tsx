@@ -285,7 +285,7 @@ export default function ProfitTrackerPage() {
 
   return (
     <main className="min-h-screen bg-pitch-950">
-      <div className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
         <SiteHeader />
 
         <section className="py-10">
@@ -294,7 +294,7 @@ export default function ProfitTrackerPage() {
               <p className="text-sm font-medium text-signal-green">
                 Profit & loss tracker
               </p>
-              <h1 className="mt-4 text-5xl font-semibold tracking-normal text-white">
+              <h1 className="mt-4 text-4xl font-semibold tracking-normal text-white sm:text-5xl">
                 Profit <span className="text-signal-green">tracker</span>
               </h1>
               <p className="mt-5 text-lg leading-8 text-white/64">
@@ -365,23 +365,23 @@ export default function ProfitTrackerPage() {
                 </div>
               ) : null}
 
-              <div className="mt-10 grid gap-4 lg:grid-cols-[1fr_1fr_1fr]">
-                <div className="rounded-lg border border-white/10 bg-pitch-900/80 p-5">
+              <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="min-w-0 rounded-lg border border-white/10 bg-pitch-900/80 p-3 sm:p-4">
                   <p className="text-sm font-semibold text-white/50">
                     Total P&L
                   </p>
                   <p
-                    className={`mt-3 text-4xl font-bold ${valueTone(yearlyTotal)}`}
+                    className={`mt-2 break-words text-3xl font-bold ${valueTone(yearlyTotal)}`}
                   >
                     {currency(yearlyTotal)}
                   </p>
                   <p className="mt-2 text-sm text-white/45">in {year}</p>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-pitch-900/80 p-5">
+                <div className="min-w-0 rounded-lg border border-white/10 bg-pitch-900/80 p-3 sm:p-4">
                   <p className="text-sm font-semibold text-white/50">
                     Logged days
                   </p>
-                  <p className="mt-3 text-4xl font-bold text-white">
+                  <p className="mt-2 text-3xl font-bold text-white">
                     {loggedDays}
                   </p>
                   <p className="mt-2 text-sm text-white/45">
@@ -389,12 +389,12 @@ export default function ProfitTrackerPage() {
                     {breakEvenDays > 0 ? ` / ${breakEvenDays} break-even` : ""}
                   </p>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-pitch-900/80 p-5">
+                <div className="min-w-0 rounded-lg border border-white/10 bg-pitch-900/80 p-3 sm:p-4">
                   <p className="text-sm font-semibold text-white/50">
                     Average logged day
                   </p>
                   <p
-                    className={`mt-3 text-4xl font-bold ${valueTone(yearlyTotal)}`}
+                    className={`mt-2 break-words text-3xl font-bold ${valueTone(yearlyTotal)}`}
                   >
                     {currency(
                       loggedDays > 0
@@ -422,7 +422,7 @@ export default function ProfitTrackerPage() {
                 </div>
               ) : null}
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {visibleMonths.map(({ month, monthIndex }) => {
                   const monthTotal = totalForMonth(
                     profitData,
@@ -433,7 +433,7 @@ export default function ProfitTrackerPage() {
                   return (
                     <div
                       key={month}
-                      className="rounded-lg border border-white/10 bg-white/[0.055] p-5 text-left"
+                      className="min-w-0 rounded-lg border border-white/10 bg-white/[0.055] p-3 text-left sm:p-4"
                     >
                       <div className="flex items-center justify-between gap-3">
                         <h2 className="text-2xl font-semibold text-white/72">

@@ -19,7 +19,7 @@ const accents = {
 
 export function StatCard({ label, value, detail, icon: Icon, badgeText, accent = "green", valueClassName = "text-white" }: StatCardProps) {
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.055] p-5">
+    <div className="min-w-0 rounded-lg border border-white/10 bg-white/[0.055] p-3 sm:p-4">
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm text-white/60">{label}</p>
         {badgeText ? (
@@ -33,8 +33,8 @@ export function StatCard({ label, value, detail, icon: Icon, badgeText, accent =
           </div>
         ) : null}
       </div>
-      <p className={`mt-4 text-3xl font-semibold tracking-normal ${valueClassName}`}>{value}</p>
-      {detail ? <p className="mt-1 text-sm text-white/55">{detail}</p> : null}
+      <p className={`mt-3 text-2xl font-semibold tracking-normal sm:text-3xl ${valueClassName}`}>{value}</p>
+      {detail ? <p className="mt-1 text-xs leading-5 text-white/55 sm:text-sm">{detail}</p> : null}
     </div>
   );
 }
