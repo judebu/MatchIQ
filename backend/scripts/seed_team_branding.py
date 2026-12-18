@@ -24,6 +24,7 @@ TEAM_SEARCH_NAMES = {
     "Burnley": "Burnley",
     "Cardiff": "Cardiff City",
     "Chelsea": "Chelsea",
+    "Coventry": "Coventry City",
     "Crystal Palace": "Crystal Palace",
     "Everton": "Everton",
     "Fulham": "Fulham",

@@ -2,7 +2,7 @@
 
 import { ArrowLeftRight, ListOrdered, Loader2, Search, Scale, Sparkles, Trophy } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { PredictionDashboard } from "@/components/prediction-dashboard";
 import { SiteHeader } from "@/components/site-header";
@@ -12,7 +12,7 @@ import { getLeagueFlagUrl } from "@/lib/league-flags";
 import { getTeamColor } from "@/lib/team-colors";
 import type { League, Prediction, Team } from "@/lib/types";
 
-const DEFAULT_LEAGUE_CODE = "FWC";
+const DEFAULT_LEAGUE_CODE = "EPL";
 
 export default function Home() {
   const [leagues, setLeagues] = useState<League[]>([]);
@@ -26,6 +26,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [simulationTick, setSimulationTick] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     getLeagues()
@@ -84,7 +85,7 @@ export default function Home() {
   const selectedHome = useMemo(() => teams.find((team) => team.id === homeTeamId), [homeTeamId, teams]);
   const selectedAway = useMemo(() => teams.find((team) => team.id === awayTeamId), [awayTeamId, teams]);
   const selectedLeague = useMemo(() => leagues.find((league) => league.code === leagueCode), [leagueCode, leagues]);
-  const isNeutralMatch = leagueCode === DEFAULT_LEAGUE_CODE;
+  const isNeutralMatch = leagueCode === "FWC";
   const matchupLabels = getMatchupLabels(isNeutralMatch);
   const canPredict = typeof homeTeamId === "number" && typeof awayTeamId === "number" && homeTeamId !== awayTeamId;
 
@@ -116,6 +117,14 @@ export default function Home() {
     }, 40);
     return () => window.clearInterval(interval);
   }, [loading]);
+
+  useEffect(() => {
+    if (!loading && !prediction) return;
+    resultsRef.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "start",
+    });
+  }, [loading, prediction]);
 
   function parseTeamId(value: string) {
     return value ? Number(value) : "";
@@ -286,16 +295,18 @@ export default function Home() {
           </div>
         </section>
 
-        {loading ? (
-          <PredictionLoading
-            tick={simulationTick}
-            homeTeam={selectedHome}
-            awayTeam={selectedAway}
-            labels={matchupLabels}
-          />
-        ) : null}
-        {!loading && prediction ? <PredictionDashboard prediction={prediction} /> : null}
-        {!loading && !prediction ? <EmptyState /> : null}
+        <div ref={resultsRef} className="scroll-mt-4">
+          {loading ? (
+            <PredictionLoading
+              tick={simulationTick}
+              homeTeam={selectedHome}
+              awayTeam={selectedAway}
+              labels={matchupLabels}
+            />
+          ) : null}
+          {!loading && prediction ? <PredictionDashboard prediction={prediction} /> : null}
+          {!loading && !prediction ? <EmptyState /> : null}
+        </div>
       </div>
     </main>
   );
@@ -304,7 +315,7 @@ export default function Home() {
 function getDefaultLeagueCode(leagues: League[]) {
   return (
     leagues.find((league) => league.code === DEFAULT_LEAGUE_CODE)?.code ??
-    leagues.find((league) => league.name.toLowerCase() === "fifa world cup 2026")?.code ??
+    leagues.find((league) => league.name.toLowerCase() === "premier league")?.code ??
     leagues[0]?.code ??
     ""
   );

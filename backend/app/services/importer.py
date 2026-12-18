@@ -60,11 +60,23 @@ def fetch_season_frame(league_code: str, start_year: int) -> pd.DataFrame:
 
 
 def import_league_matches(db: Session, league_code: str, from_season: int, through_season: int) -> dict[str, int]:
-    league = ensure_league(db, league_code)
-    seasons = range(from_season, through_season + 1)
-    imported = 0
+    if from_season > through_season:
+        raise ValueError("The starting season must be before or equal to the ending season.")
 
-    db.execute(delete(Match).where(Match.league_id == league.id))
+    league = ensure_league(db, league_code)
+    season_frames = {}
+    for start_year in range(from_season, through_season + 1):
+        frame = fetch_season_frame(league_code, start_year)
+        if frame.empty:
+            raise ValueError(f"No completed matches found for {start_year}-{start_year + 1}.")
+        frame["Date"] = frame["Date"].map(normalize_date)
+        season_frames[f"{start_year}-{start_year + 1}"] = frame.sort_values("Date", kind="stable")
+
+    imported = 0
+    imported_team_ids: set[int] = set()
+
+    # Replace only the requested seasons, keeping the rest of the league's history.
+    db.execute(delete(Match).where(Match.league_id == league.id, Match.season.in_(season_frames)))
     db.flush()
 
     teams_by_name = {
@@ -73,14 +85,21 @@ def import_league_matches(db: Session, league_code: str, from_season: int, throu
     }
     elo_by_team: dict[int, float] = {}
 
-    for start_year in seasons:
-        frame = fetch_season_frame(league_code, start_year)
-        frame = frame.sort_values("Date")
-        season_label = f"{start_year}-{start_year + 1}"
+    # Carry forward the existing ratings at the start of the refreshed range.
+    earlier_matches = db.scalars(
+        select(Match)
+        .where(Match.league_id == league.id, Match.season < min(season_frames))
+        .order_by(Match.match_date, Match.id)
+    )
+    for match in earlier_matches:
+        elo_by_team[match.home_team_id] = match.home_elo_post
+        elo_by_team[match.away_team_id] = match.away_elo_post
 
+    for season_label, frame in season_frames.items():
         for row in frame.itertuples(index=False):
             home = get_or_create_team(db, league, str(row.HomeTeam), teams_by_name)
             away = get_or_create_team(db, league, str(row.AwayTeam), teams_by_name)
+            imported_team_ids.update((home.id, away.id))
             home_pre = elo_by_team.get(home.id, DEFAULT_ELO)
             away_pre = elo_by_team.get(away.id, DEFAULT_ELO)
             home_post, away_post = update_elo(home_pre, away_pre, int(row.FTHG), int(row.FTAG))
@@ -91,7 +110,7 @@ def import_league_matches(db: Session, league_code: str, from_season: int, throu
                 Match(
                     league_id=league.id,
                     season=season_label,
-                    match_date=normalize_date(row.Date),
+                    match_date=row.Date,
                     home_team_id=home.id,
                     away_team_id=away.id,
                     home_goals=int(row.FTHG),
@@ -105,8 +124,23 @@ def import_league_matches(db: Session, league_code: str, from_season: int, throu
             )
             imported += 1
 
+    # Refresh subsequent ratings if an older season was reimported.
+    later_matches = db.scalars(
+        select(Match)
+        .where(Match.league_id == league.id, Match.season > max(season_frames))
+        .order_by(Match.match_date, Match.id)
+    )
+    for match in later_matches:
+        match.home_elo_pre = elo_by_team.get(match.home_team_id, DEFAULT_ELO)
+        match.away_elo_pre = elo_by_team.get(match.away_team_id, DEFAULT_ELO)
+        match.home_elo_post, match.away_elo_post = update_elo(
+            match.home_elo_pre, match.away_elo_pre, match.home_goals, match.away_goals
+        )
+        elo_by_team[match.home_team_id] = match.home_elo_post
+        elo_by_team[match.away_team_id] = match.away_elo_post
+
     db.commit()
-    return {"matches_imported": imported, "teams": len(elo_by_team)}
+    return {"matches_imported": imported, "teams": len(imported_team_ids)}
 
 
 def fetch_international_results_frame() -> pd.DataFrame:
